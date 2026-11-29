@@ -1,3 +1,5 @@
+import sys
+
 from src.manager import Manager
 from src.models import Parameters
 
@@ -20,7 +22,7 @@ def format_currency(amount: float) -> str:
     return f"{amount:,.2f} PLN"
 
 
-def display_apartments(manager):
+def display_apartments(manager : Manager):
     """Display all apartments with their rooms and bills"""
     print_section_header("APARTMENTS")
     
@@ -42,7 +44,7 @@ def display_apartments(manager):
                 print(f"      • {bill.type:<15} {format_currency(bill.amount_pln):>15}  Due: {bill.date_due}  Period: {month_year}")
 
 
-def display_tenants(manager):
+def display_tenants(manager : Manager):
     """Display all tenants with their details and transfers"""
     print_section_header("TENANTS")
     
@@ -64,10 +66,22 @@ def display_tenants(manager):
 
 
 if __name__ == '__main__':
+    try:
+        apartment_key = sys.argv[1]
+        year = int(sys.argv[2])
+        month = int(sys.argv[3])
+    except IndexError:
+        print("Usage: python main.py <apartment key> <year> <month>")
+        exit(-1)
     parameters = Parameters()
     manager = Manager(parameters)
 
-    display_apartments(manager)
-    display_tenants(manager)
-    
+    settlement = manager.get_settlement(apartment_key,year,month)
+    if settlement is not None:
+        print("settlement for: " + settlement.apartment)
+        print("total due: " + str(settlement.total_due_pln) + " PLN")
+        print("total transfers: " + str(settlement.total_transfers_pln) + " PLN")
+        print("balance: " + str(settlement.balance_pln) + " PLN")
+    else:
+        print("Error in displaying settlement")
     print(f"\n{'=' * 70}\n")
