@@ -70,5 +70,12 @@ class Manager:
                 total_due_pln=apartment_settlement.total_due_pln / len(tenants_in_apartment)
             )
         for tenant in tenants_in_apartment ] 
+
+    def get_tax(self,year : int ,month : int,tax_rate : float):
+        sum : float = 0
+        for transfer in self.transfers:
+            if transfer.settlement_year == year and transfer.settlement_month == month:
+                sum += transfer.amount_pln * tax_rate
+        return round(sum)
     
     
